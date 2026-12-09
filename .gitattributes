@@ -1,0 +1,13 @@
+# Keep text files byte-identical on every platform (the contract schema check
+# compares files byte for byte).
+* text=auto eol=lf
+*.bat text eol=crlf
+
+# Binary fixtures and media
+*.jjarchive binary
+*.zip binary
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.m4a binary
+*.jar binary

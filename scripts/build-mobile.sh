@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Build the Flutter mobile app with its output outside the source tree.
 # Usage: scripts/build-mobile.sh [android|ios|test] [debug|release]
+#   test: contract schema check, Drift code generation, analyze, unit tests
 #
 # The Flutter tool always writes to apps/mobile/build/. This script makes that
 # path a symlink to $JJ_BUILD_ROOT/mobile, so Flutter, Gradle and Xcode output
@@ -27,6 +28,11 @@ flutter pub get
 
 case "$TARGET" in
   test)
+    # Data contract (WS1.4): Drift schema copy must match the canonical file,
+    # and generated Drift code must be up to date (a stale file shows up as a
+    # change in scripts/check-clean-tree.sh).
+    "$JJ_REPO_ROOT/scripts/sync-contract-schema.sh" --check
+    dart run build_runner build
     flutter analyze
     flutter test
     ;;

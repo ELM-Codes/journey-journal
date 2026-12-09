@@ -11,7 +11,7 @@ project(JourneyJournalStudio VERSION 0.1.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Quick QuickWidgets Test)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Quick QuickWidgets Sql Test)
 qt_standard_project_setup(REQUIRES 6.8)
 
 # UI-independent application core (Studio doc section 4).
@@ -49,3 +49,12 @@ qt_add_executable(tst_studio_core tests/tst_studio_core.cpp)
 set_target_properties(tst_studio_core PROPERTIES MACOSX_BUNDLE FALSE WIN32_EXECUTABLE FALSE)
 target_link_libraries(tst_studio_core PRIVATE studio_core Qt6::Test)
 add_test(NAME tst_studio_core COMMAND tst_studio_core)
+
+# Shared data contract (docs/DATA_CONTRACT.md): the canonical schema must load
+# in Qt's SQLite driver.
+get_filename_component(JJ_REPO_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
+qt_add_executable(tst_contract_schema tests/tst_contract_schema.cpp)
+set_target_properties(tst_contract_schema PROPERTIES MACOSX_BUNDLE FALSE WIN32_EXECUTABLE FALSE)
+target_compile_definitions(tst_contract_schema PRIVATE JJ_REPO_ROOT="${JJ_REPO_ROOT}")
+target_link_libraries(tst_contract_schema PRIVATE Qt6::Sql Qt6::Test)
+add_test(NAME tst_contract_schema COMMAND tst_contract_schema)

@@ -78,7 +78,7 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
-      - name: Analyze and test
+      - name: Contract check, code generation, analyze and test
         run: scripts/build-mobile.sh test
       - name: Check source tree is clean
         run: scripts/check-clean-tree.sh

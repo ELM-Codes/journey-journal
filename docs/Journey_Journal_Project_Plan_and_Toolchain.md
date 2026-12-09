@@ -26,7 +26,7 @@ The project is split into five workstreams.
 
 ### WS0 — Project setup and build infrastructure (1 week)
 
-**Status (8 Dec 2026):** 0.1–0.3, 0.5 and 0.6 done and verified locally: all five builds (native AI, Studio, Flutter test, Android APK, iOS) succeed with output in `../journey-journal-build/` and a clean source tree. 0.4 CI workflow written (`.github/workflows/ci.yml`) but not yet run, because the repository has no GitHub remote.
+**Status:** done. All six tasks verified locally on 8 Dec 2026; first fully green CI run (all 7 jobs, including Studio on Windows and macOS) on 9 Dec 2026, commit `08198dc`.
 
 | # | Task | Output |
 |---|---|---|
@@ -38,6 +38,8 @@ The project is split into five workstreams.
 | 0.6 | Move the three planning documents into `docs/` | Docs in repo |
 
 ### WS1 — Shared journey data contract (runs alongside mobile Phases 0–1, then maintained)
+
+**Status (9 Dec 2026):** 1.1–1.6 done and verified locally. Contract in [DATA_CONTRACT.md](DATA_CONTRACT.md), schema in `database/schema/schema_v1.sql`, golden archives in `test/fixtures/archives/`. The archive exporter and reader written for WS1.5 are the start of mobile P1's archive export.
 
 | # | Task | Output |
 |---|---|---|

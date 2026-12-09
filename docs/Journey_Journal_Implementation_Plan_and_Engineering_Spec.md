@@ -956,6 +956,11 @@ nullable - `thumbnail_path` - `metadata_json`
 
 ### 11.4 Shared journey data contract with Studio
 
+**The full contract is in [DATA_CONTRACT.md](DATA_CONTRACT.md)** and the
+canonical schema in `database/schema/schema_v1.sql`. Where they differ from
+the entity lists in 11.1 (time as INTEGER milliseconds, transcript `kind`,
+added columns), the contract is authoritative; see `database/CHANGELOG.md`.
+
 The core entities in 11.1, their identifiers and the provenance
 categories in 10.2 form a contract shared with Journey Journal Studio.
 
