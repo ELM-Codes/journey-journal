@@ -1,0 +1,115 @@
+# Journey Journal CI (project plan WS0.4–0.5).
+# Every job builds out of source into ../journey-journal-build (outside the
+# checkout; see scripts/env.sh)
+# and ends with scripts/check-clean-tree.sh.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: "3.50.1"
+  QT_VERSION: "6.10.0"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  native-ai:
+    name: Native AI library (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test
+        run: scripts/build-native-ai.sh Release
+      - name: Check source tree is clean
+        run: scripts/check-clean-tree.sh
+
+  studio:
+    name: Studio (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            qt-arch: clang_64
+          - os: windows-latest
+            qt-arch: win64_msvc2022_64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          arch: ${{ matrix.qt-arch }}
+          cache: true
+      - name: Point build scripts at the installed Qt
+        run: |
+          to_path() { if command -v cygpath >/dev/null; then cygpath -m "$1"; else echo "$1"; fi; }
+          echo "JJ_QT_PREFIX=$(to_path "$QT_ROOT_DIR")" >> "$GITHUB_ENV"
+      - name: Build and test
+        run: scripts/build-studio.sh Release
+      - name: Check source tree is clean
+        run: scripts/check-clean-tree.sh
+
+  mobile-test:
+    name: Mobile analyze and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Analyze and test
+        run: scripts/build-mobile.sh test
+      - name: Check source tree is clean
+        run: scripts/check-clean-tree.sh
+
+  mobile-android:
+    name: Mobile Android build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Build debug APK
+        run: scripts/build-mobile.sh android debug
+      - name: Check source tree is clean
+        run: scripts/check-clean-tree.sh
+
+  mobile-ios:
+    name: Mobile iOS build (no signing)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Build iOS app without code signing
+        run: scripts/build-mobile.sh ios debug
+      - name: Check source tree is clean
+        run: scripts/check-clean-tree.sh

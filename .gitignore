@@ -1,0 +1,53 @@
+# Journey Journal — repository-wide ignores
+#
+# All builds happen outside the source tree (mobile spec 4.4, Studio doc 4.1).
+# The patterns below are a safety net: if any of these appear in the tree, a
+# build was run in-source. scripts/check-clean-tree.sh catches anything else.
+
+# --- Build output -----------------------------------------------------------
+build/
+out/
+cmake-build-*/
+# Flutter's build path is a symlink to the external build root (no trailing
+# slash, so the symlink itself is matched).
+/apps/mobile/build
+
+# --- In-source CMake artifacts (never expected) -----------------------------
+CMakeCache.txt
+CMakeFiles/
+CMakeUserPresets.json
+cmake_install.cmake
+CTestTestfile.cmake
+Testing/
+compile_commands.json
+.qt/
+.rcc/
+
+# --- Tool and IDE caches ----------------------------------------------------
+.DS_Store
+*.swp
+.idea/
+*.iml
+.vscode/
+*.user
+*.user.*
+.cache/
+.ccache/
+
+# Android NDK/CMake intermediate folder. Phase 0 must point
+# externalNativeBuild.cmake.buildStagingDirectory at the external build root.
+.cxx/
+.externalNativeBuild/
+
+# --- Large or private data --------------------------------------------------
+# Model weights are downloaded, never committed (mobile spec 5.6).
+*.gguf
+*.ggml
+models/weights/
+# Signing material
+*.p12
+*.mobileprovision
+*.keystore
+*.jks
+key.properties
+.env
