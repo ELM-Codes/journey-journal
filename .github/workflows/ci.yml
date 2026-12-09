@@ -60,6 +60,9 @@ jobs:
         run: |
           to_path() { if command -v cygpath >/dev/null; then cygpath -m "$1"; else echo "$1"; fi; }
           echo "JJ_QT_PREFIX=$(to_path "$QT_ROOT_DIR")" >> "$GITHUB_ENV"
+          # The Qt installer (aqtinstall) writes its log into the checkout;
+          # move it out so the clean-tree check only sees build output.
+          if [[ -f aqtinstall.log ]]; then mv aqtinstall.log "$RUNNER_TEMP/"; fi
       - name: Build and test
         run: scripts/build-studio.sh Release
       - name: Check source tree is clean
